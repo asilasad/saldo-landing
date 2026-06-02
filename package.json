@@ -1,0 +1,16 @@
+{
+  "name": "saldo-landing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Saldo — the calm money app. Landing page + Resend-powered early-access form.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "resend": "^4.0.0"
+  }
+}

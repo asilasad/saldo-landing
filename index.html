@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Saldo — Budget without your bank login.</title>
+<meta name="description" content="The calm money app. Drop a bank-statement PDF, see your spending sorted in 30 seconds. No bank login. No streaks. No shame." />
+<meta property="og:title" content="Saldo — Budget without your bank login." />
+<meta property="og:description" content="Drop a PDF. See where your money went. Close the app. Look once a month — that's enough." />
+<meta property="og:image" content="Product/01_hero_phone_pdf.jpeg" />
+<meta name="theme-color" content="#08080A" />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700,900&f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#08080A;--bg-2:#0E0E12;--surface:#121217;--surface-2:#17171D;
+  --line:rgba(255,255,255,0.08);--line-2:rgba(255,255,255,0.14);
+  --txt:#F4F4F2;--txt-dim:#9A9AA2;--txt-faint:#62626B;
+  --lime:#C8FF00;--lime-dim:#9FCC00;--lime-glow:rgba(200,255,0,0.18);--breath:#E8F4D9;
+  --display:'Clash Display','Satoshi',sans-serif;
+  --sans:'Satoshi',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --t:180ms var(--ease-out);
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.04;letter-spacing:-0.015em}
+a{color:inherit;text-decoration:none}
+.lime{color:var(--lime)}
+.dim{color:var(--txt-dim)}
+.mono{font-family:var(--mono)}
+
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 600px at 78% -8%,rgba(200,255,0,0.08),transparent 60%),
+             radial-gradient(700px 500px at 0% 100%,rgba(200,255,0,0.04),transparent 55%)}
+
+/* ===== NAV ===== */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px clamp(20px,5vw,40px);
+  background:rgba(8,8,10,0.55);backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;transition:border-color var(--t),background var(--t)}
+.nav.scrolled{border-bottom-color:var(--line);background:rgba(8,8,10,0.82)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-0.02em}
+.brand svg{width:28px;height:28px;display:block}
+.nav-mid{display:flex;align-items:center;gap:28px;font-size:14px;color:var(--txt-dim)}
+.nav-mid a{transition:color var(--t)}
+.nav-mid a:hover{color:var(--txt)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-counter{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt-dim);
+  font-family:var(--mono)}
+.nav-counter .pulse{width:7px;height:7px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 10px var(--lime);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+.nav-counter strong{color:var(--txt);font-weight:600}
+.nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#0A0A06;
+  font-family:var(--sans);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;
+  transition:transform var(--t),box-shadow var(--t);cursor:pointer;border:0}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 30px var(--lime-glow)}
+@media(max-width:860px){.nav-mid{display:none}.nav-counter{display:none}}
+
+/* ===== HERO ===== */
+.hero{padding-top:clamp(140px,16vh,180px);padding-bottom:clamp(60px,9vw,100px);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:clamp(30px,5vw,70px);align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line-2);background:var(--surface);
+  border-radius:999px;padding:7px 15px 7px 9px;font-size:12.5px;color:var(--txt-dim);margin-bottom:28px}
+.hero-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.hero h1{font-size:clamp(46px,7vw,82px);font-weight:700;letter-spacing:-0.01em;line-height:1.02}
+.hero h1 .quiet{color:var(--txt-dim);font-weight:600;display:block}
+.hero p.lead{color:var(--txt-dim);font-size:clamp(17px,1.85vw,20px);max-width:46ch;margin-top:24px;line-height:1.55}
+
+/* HERO INLINE FORM */
+.hero-form{margin-top:34px;max-width:480px}
+.inline-form{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line-2);
+  border-radius:999px;padding:6px;transition:border-color var(--t),box-shadow var(--t)}
+.inline-form:focus-within{border-color:var(--lime);box-shadow:0 0 0 4px rgba(200,255,0,0.10)}
+.inline-form input{flex:1;background:none;border:0;outline:none;color:var(--txt);
+  font-family:var(--sans);font-size:15.5px;padding:10px 16px;min-width:0}
+.inline-form input::placeholder{color:var(--txt-faint)}
+.inline-form button{background:var(--lime);color:#0A0A06;font-family:var(--sans);font-weight:700;
+  font-size:14.5px;padding:11px 22px;border-radius:999px;border:0;cursor:pointer;white-space:nowrap;
+  transition:transform var(--t),box-shadow var(--t)}
+.inline-form button:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--lime-glow)}
+.form-promise{color:var(--txt-faint);font-size:13px;margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.form-promise .pdot{width:5px;height:5px;border-radius:50%;background:var(--txt-faint);display:inline-block}
+.form-promise .free{color:var(--lime)}
+
+/* ===== HERO STAGE — 10s cinematic loop ===== */
+.hero-stage{position:relative;display:grid;place-items:center;min-height:620px;width:100%}
+.ambient-glow{position:absolute;inset:-40px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(420px 380px at 50% 65%,rgba(255,210,140,0.06),transparent 60%),
+             radial-gradient(540px 480px at 50% 40%,rgba(200,255,0,0.08),transparent 65%);
+  animation:ambientBreathe 7s ease-in-out infinite}
+@keyframes ambientBreathe{0%,100%{opacity:0.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+
+.scene-caption{position:absolute;bottom:-40px;left:0;right:0;text-align:center;height:24px;z-index:8;pointer-events:none}
+.scene-caption .cap{position:absolute;left:0;right:0;font-family:var(--mono);font-size:12.5px;color:var(--txt-dim);opacity:0}
+.scene-caption .cap::before{content:"› ";color:var(--lime)}
+.c-1{animation:capFade 10s ease-in-out infinite}
+.c-2{animation:capFade 10s ease-in-out infinite -7.5s}
+.c-3{animation:capFade 10s ease-in-out infinite -5s}
+.c-4{animation:capFade 10s ease-in-out infinite -2s}
+@keyframes capFade{
+  0%,10%{opacity:0;transform:translateY(4px)}
+  14%,22%{opacity:1;transform:translateY(0)}
+  26%,100%{opacity:0;transform:translateY(-4px)}
+}
+
+.phone{position:relative;width:300px;height:610px;border-radius:42px;
+  background:linear-gradient(165deg,#1a1a20,#0c0c10);
+  border:1px solid rgba(255,255,255,0.10);padding:13px;
+  box-shadow:0 40px 90px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.03),0 0 80px rgba(200,255,0,0.06);
+  z-index:5;animation:phoneBreathe 7s var(--ease-out) infinite}
+@keyframes phoneBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.005)}}
+.phone-screen{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;
+  background:linear-gradient(180deg,#0C0C11,#0A0A0E);display:flex;flex-direction:column}
+.notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:62px;height:7px;background:#26262c;border-radius:999px;z-index:5}
+.scr-top{padding:30px 20px 14px;display:flex;align-items:center;justify-content:space-between}
+.scr-top .hi{font-size:11.5px;color:var(--txt-faint)}
+.scr-top .nm{font-family:var(--display);font-weight:600;font-size:16px;text-transform:lowercase}
+.ai-orb{width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#eaff8c,var(--lime) 55%,#7fa600);
+  box-shadow:0 0 18px var(--lime-glow);animation:orb 3.6s var(--ease-out) infinite}
+@keyframes orb{0%,100%{transform:scale(1);box-shadow:0 0 18px var(--lime-glow)}50%{transform:scale(1.1);box-shadow:0 0 32px rgba(200,255,0,0.45)}}
+
+/* Empty state — visible 0-1.5s */
+.empty-state{margin:auto 18px;padding:32px 22px;border-radius:18px;
+  background:linear-gradient(150deg,rgba(255,255,255,0.02),rgba(255,255,255,0.005));
+  border:1.5px dashed rgba(255,255,255,0.10);text-align:center;opacity:0;
+  animation:emptyState 10s ease-in-out infinite}
+.empty-state .es-icon{width:44px;height:44px;border-radius:50%;background:rgba(200,255,0,0.10);
+  border:1px solid rgba(200,255,0,0.25);color:var(--lime);font-size:22px;display:grid;place-items:center;
+  margin:0 auto 12px;font-weight:300}
+.empty-state .es-msg{color:var(--txt-dim);font-size:12.5px}
+@keyframes emptyState{
+  0%{opacity:0}
+  5%,15%{opacity:1}
+  20%,100%{opacity:0}
+}
+
+/* PDF document — visible 1.5-4s */
+.pdf-doc{position:absolute;top:-30px;left:50%;transform:translateX(-50%) translateY(-100px) rotate(-3deg);
+  width:160px;background:#15151b;border:1px solid rgba(200,255,0,0.45);border-radius:10px;padding:12px 12px 14px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 30px rgba(200,255,0,0.18);z-index:7;opacity:0;
+  animation:pdfDrop 10s var(--ease-out) infinite}
+.pdf-tag{font-family:var(--mono);font-size:8px;color:var(--lime);letter-spacing:0.1em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(200,255,0,0.18)}
+.pdf-lines{display:flex;flex-direction:column;gap:4px}
+.pdf-row{display:grid;grid-template-columns:28px 1fr auto;gap:5px;font-size:7.5px;color:var(--txt-dim);font-family:var(--mono)}
+.pl-date{color:var(--txt-faint)}
+.pl-mer{color:var(--txt)}
+.pl-amt{color:var(--txt);text-align:right}
+@keyframes pdfDrop{
+  0%,12%{opacity:0;transform:translateX(-50%) translateY(-100px) rotate(-3deg) scale(0.95)}
+  18%{opacity:1;transform:translateX(-50%) translateY(-60px) rotate(-2deg) scale(1)}
+  30%{opacity:1;transform:translateX(-50%) translateY(20px) rotate(0deg) scale(1)}
+  36%{opacity:1;transform:translateX(-50%) translateY(60px) rotate(0deg) scale(1.02);filter:brightness(1.2)}
+  40%{opacity:0.4;transform:translateX(-50%) translateY(90px) rotate(0deg) scale(0.7);filter:blur(4px)}
+  44%,100%{opacity:0;transform:translateX(-50%) translateY(110px) rotate(0deg) scale(0.3);filter:blur(8px)}
+}
+
+/* Particles — visible 3.5-4.5s */
+.particles{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:160px;height:240px;z-index:6;pointer-events:none}
+.particles span{position:absolute;left:50%;top:90px;width:5px;height:5px;border-radius:50%;
+  background:var(--lime);box-shadow:0 0 10px var(--lime),0 0 20px rgba(200,255,0,0.4);opacity:0;
+  animation:partFall 10s linear infinite}
+.particles span:nth-child(1){animation-delay:-6.4s;--ox:-40px}
+.particles span:nth-child(2){animation-delay:-6.3s;--ox:25px}
+.particles span:nth-child(3){animation-delay:-6.2s;--ox:-15px}
+.particles span:nth-child(4){animation-delay:-6.1s;--ox:42px}
+.particles span:nth-child(5){animation-delay:-6.0s;--ox:-30px}
+.particles span:nth-child(6){animation-delay:-5.9s;--ox:5px}
+.particles span:nth-child(7){animation-delay:-5.8s;--ox:20px}
+.particles span:nth-child(8){animation-delay:-5.7s;--ox:-22px}
+.particles span:nth-child(9){animation-delay:-5.6s;--ox:35px}
+.particles span:nth-child(10){animation-delay:-5.5s;--ox:-38px}
+.particles span:nth-child(11){animation-delay:-5.4s;--ox:10px}
+.particles span:nth-child(12){animation-delay:-5.3s;--ox:-10px}
+@keyframes partFall{
+  0%,35%{opacity:0;transform:translate(0,0) scale(1)}
+  38%{opacity:1;transform:translate(var(--ox,0),0) scale(1)}
+  44%{opacity:1;transform:translate(calc(var(--ox,0) * 0.3),100px) scale(0.5)}
+  48%{opacity:0;transform:translate(0,130px) scale(0.1)}
+  100%{opacity:0;transform:translate(0,130px) scale(0.1)}
+}
+
+/* Final dashboard — visible from 4.5s through end */
+.final-dash{position:absolute;top:78px;left:18px;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:4;
+  opacity:0;animation:finalDash 10s ease-in-out infinite}
+@keyframes finalDash{
+  0%,42%{opacity:0}
+  46%{opacity:1}
+  95%{opacity:1}
+  100%{opacity:0}
+}
+.fd-bal{padding:16px 18px;border-radius:16px;background:linear-gradient(150deg,#16161c,#101015);border:1px solid var(--line)}
+.fd-lbl{font-size:9.5px;color:var(--txt-faint);letter-spacing:0.12em;font-weight:600}
+.fd-amt{font-family:var(--mono);font-weight:700;font-size:32px;letter-spacing:-0.02em;margin-top:4px;color:var(--txt)}
+.fd-delta{font-size:11px;color:var(--txt-dim);margin-top:5px}
+.fd-chips{display:flex;gap:8px}
+.fd-chip{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.fd-chip .t{font-size:9.5px;color:var(--txt-faint);text-transform:uppercase;letter-spacing:0.08em}
+.fd-chip .v{font-family:var(--display);font-weight:600;font-size:17px;margin-top:2px}
+.fd-spark{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:11px 13px 4px}
+.fd-spark-head{font-size:10px;color:var(--txt-faint);display:flex;justify-content:space-between;margin-bottom:4px}
+.fd-spark-path{stroke-dasharray:300;stroke-dashoffset:300;animation:sparkDraw 10s linear infinite}
+@keyframes sparkDraw{
+  0%,46%{stroke-dashoffset:300}
+  62%,100%{stroke-dashoffset:0}
+}
+.fd-ai{margin-top:auto;background:linear-gradient(135deg,rgba(200,255,0,0.14),rgba(200,255,0,0.03));
+  border:1px solid rgba(200,255,0,0.30);border-radius:13px;padding:11px 12px;display:flex;gap:9px;align-items:flex-start;
+  opacity:0;animation:aiFade 10s linear infinite}
+@keyframes aiFade{
+  0%,62%{opacity:0;transform:translateY(6px)}
+  70%{opacity:1;transform:translateY(0)}
+  95%{opacity:1;transform:translateY(0)}
+  100%{opacity:0}
+}
+.fd-ai-ic{width:22px;height:22px;border-radius:50%;background:var(--lime);flex-shrink:0;display:grid;place-items:center;color:#0A0A06;font-weight:900;font-size:11px;margin-top:1px}
+.fd-ai-msg{font-size:11.5px;line-height:1.5;color:var(--txt)}
+
+/* Floating context cards */
+.float-card{position:absolute;z-index:6;background:var(--surface);border:1px solid var(--line-2);
+  border-radius:14px;padding:11px 14px;backdrop-filter:blur(6px);box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  opacity:0;animation:floatIn 10s ease-in-out infinite}
+.float-card .fc-ttl{font-size:10px;color:var(--txt-faint);text-transform:uppercase;letter-spacing:0.07em}
+.float-card .fc-big{font-family:var(--display);font-weight:600;font-size:16px;margin-top:3px}
+.float-1{top:60px;left:-14%;animation-delay:-3.4s}
+.float-2{bottom:90px;right:-10%;animation-delay:-2.8s}
+@keyframes floatIn{
+  0%,50%{opacity:0;transform:translateY(8px)}
+  60%{opacity:1;transform:translateY(0)}
+  95%{opacity:1;transform:translateY(-6px)}
+  100%{opacity:0}
+}
+
+@media(max-width:1180px){.float-1{left:-2%}.float-2{right:-2%}}
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-stage{min-height:580px;margin-top:30px}
+  .float-1,.float-2{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .pdf-doc,.particles span,.empty-state,.float-card,.fd-ai,.fd-spark-path,.scene-caption .cap{animation:none!important;opacity:1!important}
+  .pdf-doc{display:none}
+  .empty-state{display:none}
+}
+
+/* ===== MANIFESTO / RITUAL (section 3) ===== */
+.manifesto{padding:clamp(80px,11vw,140px) 0;position:relative}
+.manifesto-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,80px);align-items:center}
+.manifesto-text{}
+.manifesto .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:24px}
+.manifesto .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.manifesto h2{font-size:clamp(34px,5vw,60px);max-width:14ch;letter-spacing:-0.02em;line-height:1.05}
+.manifesto h2 .lime{color:var(--lime)}
+.manifesto p.big{color:var(--txt-dim);font-size:clamp(17px,2vw,21px);line-height:1.6;margin-top:24px;max-width:42ch}
+.manifesto p.big b{color:var(--txt);font-weight:500}
+.manifesto-stats{display:flex;gap:36px;margin-top:36px;flex-wrap:wrap}
+.mstat .n{font-family:var(--mono);font-size:28px;color:var(--lime);font-weight:700}
+.mstat .l{font-size:13px;color:var(--txt-faint);margin-top:4px}
+.manifesto-img{border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,0.5);
+  position:relative;aspect-ratio:4/5;background:var(--bg-2)}
+.manifesto-img img{width:100%;height:100%;object-fit:cover;display:block}
+.manifesto-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(8,8,10,0.6));pointer-events:none}
+@media(max-width:980px){.manifesto-grid{grid-template-columns:1fr}.manifesto h2{font-size:clamp(30px,8vw,42px)}}
+
+/* ===== HOW IT WORKS ===== */
+.how-sec{padding:clamp(60px,9vw,110px) 0;position:relative}
+.how-head{text-align:center;margin-bottom:60px}
+.how-head .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.how-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.how-head h2{font-size:clamp(30px,4.5vw,52px);max-width:18ch;margin:0 auto}
+.how-head p{color:var(--txt-dim);font-size:17px;max-width:48ch;margin:18px auto 0;line-height:1.6}
+.how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.how-step{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;
+  transition:transform var(--t),border-color var(--t);display:flex;flex-direction:column}
+.how-step:hover{transform:translateY(-4px);border-color:var(--line-2)}
+.how-step .step-num{font-family:var(--mono);font-size:12px;color:var(--lime);margin-bottom:14px;letter-spacing:0.05em}
+.how-step h3{font-size:21px;margin-bottom:9px}
+.how-step p{font-size:14.5px;color:var(--txt-dim);line-height:1.55;flex:1}
+.how-step .step-img{width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--bg);margin-top:20px;border:1px solid var(--line)}
+.how-step .step-img img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:860px){.how-steps{grid-template-columns:1fr}}
+
+/* ===== TRY IT YOURSELF ===== */
+.demo-sec{padding:clamp(60px,9vw,110px) 0;position:relative}
+.demo-head{text-align:center;margin-bottom:48px}
+.demo-head .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.demo-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.demo-head h2{font-size:clamp(30px,4.5vw,52px);max-width:18ch;margin:0 auto}
+.demo-head p{color:var(--txt-dim);font-size:17px;max-width:50ch;margin:18px auto 0;line-height:1.6}
+
+.demo-card{max-width:780px;margin:0 auto;background:linear-gradient(160deg,#14141a,#0c0c10);
+  border:1px solid var(--line);border-radius:28px;padding:clamp(28px,4vw,44px);
+  box-shadow:0 40px 100px rgba(0,0,0,0.5);position:relative;overflow:hidden}
+
+/* State 1: prompt with sample PDF preview */
+.demo-state{display:none}
+.demo-state.active{display:block;animation:demoFade .5s var(--ease-out)}
+@keyframes demoFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.demo-preview{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;margin-bottom:24px}
+.demo-pdf{background:#15151b;border:1px solid rgba(200,255,0,0.40);border-radius:12px;padding:16px 14px;
+  box-shadow:0 14px 40px rgba(0,0,0,0.5),0 0 24px rgba(200,255,0,0.10);position:relative}
+.demo-pdf::before{content:"PDF";position:absolute;top:-7px;right:10px;font-family:var(--mono);font-size:9px;
+  color:#0A0A06;background:var(--lime);padding:3px 7px;border-radius:4px;font-weight:700;letter-spacing:0.1em}
+.demo-pdf .dp-tag{font-family:var(--mono);font-size:9px;color:var(--lime);letter-spacing:0.1em;
+  margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(200,255,0,0.18)}
+.demo-pdf .dp-row{display:grid;grid-template-columns:32px 1fr auto;gap:6px;font-size:9.5px;font-family:var(--mono);
+  color:var(--txt-dim);padding:3px 0}
+.demo-pdf .dp-row .dp-d{color:var(--txt-faint)}
+.demo-pdf .dp-row .dp-m{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-pdf .dp-row .dp-a{color:var(--txt);text-align:right}
+.demo-pdf .dp-more{font-family:var(--mono);font-size:8.5px;color:var(--txt-faint);margin-top:6px;text-align:center;
+  padding-top:6px;border-top:1px dashed rgba(255,255,255,0.08)}
+
+.demo-prompt-text h3{font-family:var(--display);font-size:22px;margin-bottom:8px;letter-spacing:-0.015em}
+.demo-prompt-text p{color:var(--txt-dim);font-size:14.5px;line-height:1.55;margin-bottom:18px}
+.demo-run{display:inline-flex;align-items:center;gap:9px;background:var(--lime);color:#0A0A06;
+  font-family:var(--sans);font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px;
+  border:0;cursor:pointer;transition:transform var(--t),box-shadow var(--t)}
+.demo-run:hover{transform:translateY(-2px);box-shadow:0 12px 32px var(--lime-glow)}
+
+/* State 2: processing */
+.demo-processing{text-align:center;padding:30px 20px}
+.demo-orb{width:54px;height:54px;border-radius:50%;margin:0 auto 22px;
+  background:radial-gradient(circle at 35% 30%,#eaff8c,var(--lime) 55%,#7fa600);
+  box-shadow:0 0 30px var(--lime-glow);animation:orb 1.4s var(--ease-out) infinite}
+.demo-status{font-family:var(--mono);font-size:13px;color:var(--txt-dim);margin-bottom:18px;
+  letter-spacing:0.02em;min-height:18px}
+.demo-status::before{content:"› ";color:var(--lime)}
+.demo-progress{max-width:340px;margin:0 auto;height:4px;background:var(--surface-2);
+  border-radius:99px;overflow:hidden}
+.demo-progress-bar{height:100%;background:linear-gradient(90deg,var(--lime),var(--lime-dim));
+  width:0;transition:width .3s linear;box-shadow:0 0 12px var(--lime-glow)}
+
+/* State 3: results */
+.demo-results{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px}
+@media(max-width:680px){.demo-results{grid-template-columns:1fr}}
+.demo-summary{background:linear-gradient(150deg,#16161c,#101015);border:1px solid var(--line);border-radius:18px;padding:22px}
+.demo-summary .dl{font-size:10px;color:var(--txt-faint);letter-spacing:0.12em;font-weight:600;margin-bottom:6px}
+.demo-summary .dn{font-family:var(--mono);font-weight:700;font-size:42px;letter-spacing:-0.02em;color:var(--txt);line-height:1}
+.demo-summary .dsub{font-size:13px;color:var(--txt-dim);margin-top:6px}
+.demo-summary .ddiv{height:1px;background:var(--line);margin:18px 0}
+.demo-summary .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;font-size:13.5px}
+.demo-summary .stat-row .sl{color:var(--txt-dim)}
+.demo-summary .stat-row .sv{font-family:var(--mono);color:var(--txt);font-weight:600}
+.demo-summary .stat-row .sv.lime{color:var(--lime)}
+
+.demo-tx-list{display:flex;flex-direction:column;gap:6px}
+.demo-tx{display:grid;grid-template-columns:24px 1fr auto auto;gap:8px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:12.5px;
+  opacity:0;transform:translateX(-8px);animation:txReveal .4s var(--ease-out) forwards}
+.demo-tx-em{font-size:14px}
+.demo-tx-m{color:var(--txt);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.demo-tx-a{font-family:var(--mono);font-size:12px;color:var(--txt);font-weight:600}
+.demo-tx-c{font-size:9.5px;color:var(--lime);background:rgba(200,255,0,0.10);padding:2px 6px;border-radius:5px;
+  letter-spacing:0.04em;text-transform:uppercase;font-weight:700}
+@keyframes txReveal{to{opacity:1;transform:translateX(0)}}
+
+.demo-insight{margin-top:6px;background:linear-gradient(135deg,rgba(200,255,0,0.14),rgba(200,255,0,0.03));
+  border:1px solid rgba(200,255,0,0.30);border-radius:14px;padding:14px 16px;
+  display:flex;gap:11px;align-items:flex-start}
+.demo-insight .di-ic{width:24px;height:24px;border-radius:50%;background:var(--lime);flex-shrink:0;
+  display:grid;place-items:center;color:#0A0A06;font-weight:900;font-size:12px;margin-top:1px}
+.demo-insight .di-msg{font-size:14px;line-height:1.55;color:var(--txt)}
+.demo-insight .di-msg b{color:var(--txt);font-weight:600}
+
+.demo-followup{margin-top:24px;padding-top:24px;border-top:1px solid var(--line);text-align:center}
+.demo-followup .duf-msg{color:var(--txt);font-size:15.5px;margin-bottom:14px;font-family:var(--display);font-weight:500}
+.demo-followup .duf-form{max-width:420px;margin:0 auto}
+.demo-followup .demo-reset{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;
+  color:var(--txt-faint);font-family:var(--sans);font-size:13px;margin-top:14px;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;transition:color var(--t)}
+.demo-followup .demo-reset:hover{color:var(--txt-dim)}
+
+@media(max-width:680px){
+  .demo-preview{grid-template-columns:1fr;text-align:center}
+  .demo-pdf{max-width:240px;margin:0 auto}
+}
+
+/* ===== WHY NO BANK LOGIN (objection handler) ===== */
+.objection{padding:clamp(80px,11vw,140px) 0;background:linear-gradient(180deg,transparent,rgba(200,255,0,0.022),transparent)}
+.obj-grid{display:grid;grid-template-columns:0.95fr 1.05fr;gap:clamp(40px,6vw,80px);align-items:center}
+.obj-text .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:24px}
+.obj-text .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.obj-text h2{font-size:clamp(30px,4.5vw,50px);max-width:16ch}
+.obj-text p{color:var(--txt-dim);font-size:17px;line-height:1.65;margin-top:20px;max-width:46ch}
+.obj-text .quoted{margin-top:24px;padding:16px 20px;background:var(--surface);border-left:3px solid var(--lime);border-radius:8px;
+  font-size:14.5px;color:var(--txt);font-style:italic;line-height:1.55}
+.obj-text .quoted cite{display:block;font-style:normal;color:var(--txt-faint);font-size:12.5px;margin-top:8px}
+.obj-img{border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.obj-img img{width:100%;display:block}
+.obj-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.obj-pillar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.obj-pillar .pic{width:34px;height:34px;border-radius:9px;background:rgba(200,255,0,0.10);border:1px solid rgba(200,255,0,0.25);
+  display:grid;place-items:center;margin-bottom:14px}
+.obj-pillar .pic svg{width:17px;height:17px;stroke:var(--lime)}
+.obj-pillar h4{font-size:14.5px;margin-bottom:5px;font-family:var(--display);font-weight:600}
+.obj-pillar p{font-size:13px;color:var(--txt-dim);line-height:1.55}
+@media(max-width:980px){.obj-grid{grid-template-columns:1fr}.obj-pillars{grid-template-columns:1fr}}
+
+/* ===== REAL PAIN QUOTES ===== */
+.pain-sec{padding:clamp(80px,11vw,130px) 0}
+.pain-head{margin-bottom:54px}
+.pain-head .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.pain-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.pain-head h2{font-size:clamp(30px,4.5vw,52px);max-width:22ch}
+.pain-head p{color:var(--txt-dim);font-size:17px;line-height:1.6;max-width:54ch;margin-top:18px}
+.pain-list{display:flex;flex-direction:column;gap:18px}
+.pain-row{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px;
+  display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;transition:border-color var(--t)}
+.pain-row:hover{border-color:var(--line-2)}
+.pain-q{position:relative;padding-left:18px}
+.pain-q::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--lime);border-radius:2px}
+.pain-q p{color:var(--txt);font-size:16px;line-height:1.6;font-family:var(--display);font-weight:600;letter-spacing:-0.01em}
+.pain-q cite{display:block;font-style:normal;color:var(--txt-faint);font-size:12px;margin-top:10px;letter-spacing:0.04em}
+.pain-a{padding-left:16px;border-left:1px solid var(--line)}
+.pain-a .label{font-family:var(--mono);font-size:11px;color:var(--lime);letter-spacing:0.08em;margin-bottom:8px}
+.pain-a p{color:var(--txt-dim);font-size:14.5px;line-height:1.6}
+.pain-a p b{color:var(--txt);font-weight:500}
+@media(max-width:860px){.pain-row{grid-template-columns:1fr;gap:18px}.pain-a{border-left:0;padding-left:0;padding-top:14px;border-top:1px solid var(--line)}}
+
+/* ===== FAQ ===== */
+.faq-sec{padding:clamp(60px,9vw,110px) 0;background:linear-gradient(180deg,transparent,rgba(200,255,0,0.022),transparent)}
+.faq-head{text-align:center;margin-bottom:50px}
+.faq-head .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.faq-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.faq-head h2{font-size:clamp(28px,4vw,46px);max-width:18ch;margin:0 auto}
+.faq{display:flex;flex-direction:column;gap:12px;max-width:780px;margin:0 auto}
+.faq-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color var(--t)}
+.faq-item[open]{border-color:var(--line-2)}
+.faq-item summary{padding:20px 24px;cursor:pointer;font-weight:600;font-size:16px;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--display)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";color:var(--lime);font-weight:400;font-size:22px;transition:transform var(--t);font-family:var(--sans)}
+.faq-item[open] summary::after{transform:rotate(45deg)}
+.faq-item .a{padding:0 24px 22px;color:var(--txt-dim);font-size:15px;line-height:1.65}
+.faq-item .a b{color:var(--txt);font-weight:500}
+
+/* ===== FINAL CTA ===== */
+.cta-final-sec{padding:clamp(80px,11vw,140px) 0 clamp(20px,4vw,40px)}
+.cta-final{position:relative;border-radius:30px;overflow:hidden;
+  background:linear-gradient(150deg,#15170a,#0c0d08);border:1px solid rgba(200,255,0,0.25);
+  padding:clamp(56px,8vw,96px) clamp(28px,5vw,60px);text-align:center}
+.cta-final::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(620px 340px at 50% 0%,rgba(200,255,0,0.18),transparent 65%);pointer-events:none}
+.cta-final h2{font-size:clamp(34px,5.4vw,62px);position:relative;max-width:18ch;margin:0 auto;letter-spacing:-0.02em}
+.cta-final h2 .lime{color:var(--lime)}
+.cta-final p{color:var(--txt-dim);font-size:17px;margin:20px auto 32px;max-width:46ch;position:relative}
+.cta-final .inline-form{max-width:480px;margin:0 auto;position:relative}
+.cta-final .form-promise{justify-content:center;margin-top:18px}
+
+/* ===== STICKY BOTTOM BAR (mobile) ===== */
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:90;
+  background:rgba(8,8,10,0.92);backdrop-filter:blur(14px);border-top:1px solid var(--line-2);
+  padding:12px 16px;display:none;transform:translateY(100%);transition:transform .35s var(--ease-out)}
+.sticky-bar.show{transform:translateY(0)}
+.sticky-bar .sb-inner{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line-2);
+  border-radius:999px;padding:5px;max-width:520px;margin:0 auto}
+.sticky-bar input{flex:1;background:none;border:0;outline:none;color:var(--txt);
+  font-family:var(--sans);font-size:14px;padding:9px 14px;min-width:0}
+.sticky-bar input::placeholder{color:var(--txt-faint)}
+.sticky-bar button{background:var(--lime);color:#0A0A06;font-family:var(--sans);font-weight:700;font-size:13.5px;
+  padding:9px 16px;border-radius:999px;border:0;cursor:pointer;white-space:nowrap}
+@media(max-width:860px){.sticky-bar{display:block}body{padding-bottom:72px}}
+
+/* ===== MODAL ===== */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+  background:rgba(8,8,10,0.78);backdrop-filter:blur(8px);opacity:0;transition:opacity .25s var(--ease-out)}
+.modal.open{display:flex;opacity:1}
+.modal-card{position:relative;max-width:480px;width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:24px;padding:36px 32px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.7);transform:translateY(20px);transition:transform .35s var(--ease-out)}
+.modal.open .modal-card{transform:translateY(0)}
+.modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--txt-dim);cursor:pointer;font-size:22px}
+.modal-close:hover{color:var(--txt);background:var(--surface-2)}
+.modal h3{font-size:26px;margin-bottom:10px}
+.modal p.sub{color:var(--txt-dim);font-size:14.5px;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:var(--txt-dim);margin-bottom:6px;font-weight:500}
+.field input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--txt);font-size:15px;font-family:var(--sans);outline:none;transition:border-color var(--t)}
+.field input:focus{border-color:var(--lime)}
+.field input::placeholder{color:var(--txt-faint)}
+.modal-btn{width:100%;justify-content:center;background:var(--lime);color:#0A0A06;font-family:var(--sans);font-weight:700;
+  font-size:15px;padding:13px 22px;border-radius:999px;border:0;cursor:pointer;transition:transform var(--t)}
+.modal-btn:hover{transform:translateY(-1px)}
+.modal .promise{color:var(--txt-faint);font-size:12.5px;margin-top:14px;text-align:center;line-height:1.55}
+.modal .promise span{color:var(--lime)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);z-index:300;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:14px 20px;
+  display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--txt);
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);opacity:0;pointer-events:none;
+  transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast .dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--line);padding:50px 0 40px;margin-top:30px}
+.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:40px}
+.foot-brand{max-width:300px}
+.foot-brand p{color:var(--txt-faint);font-size:14px;margin-top:14px;line-height:1.6}
+.foot-cols{display:flex;gap:60px;flex-wrap:wrap}
+.foot-col h4{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--txt-faint);margin-bottom:16px;font-family:var(--sans);font-weight:700}
+.foot-col a{display:block;color:var(--txt-dim);font-size:14.5px;padding:5px 0;transition:color var(--t)}
+.foot-col a:hover{color:var(--txt)}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:46px;padding-top:26px;border-top:1px solid var(--line);color:var(--txt-faint);font-size:13px}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.001s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a class="brand" href="#top">
+    <svg viewBox="0 0 32 32" fill="none" aria-label="Saldo logo">
+      <rect x="2" y="2" width="28" height="28" rx="9" stroke="#C8FF00" stroke-width="2"/>
+      <path d="M9 17.5 L14 22.5 L23 10.5" stroke="#C8FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Saldo
+  </a>
+  <div class="nav-mid">
+    <a href="#how">How it works</a>
+    <a href="#try">Try it</a>
+    <a href="#why">Why no bank login</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-counter"><span class="pulse"></span><strong id="navCount">12,034</strong> on the list</span>
+    <button class="nav-cta" onclick="openModal()">Get early access →</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-tag"><span class="dot"></span> Private beta · joining <span id="heroCount" style="color:var(--txt);font-weight:600;margin:0 4px">12,034</span> on the list</span>
+      <h1>Budget without<br>your bank login.<br><span class="quiet">Look once a month.</span></h1>
+      <p class="lead">Drop a bank-statement PDF. Saldo's AI sorts every transaction in 30 seconds and shows you exactly where your money went. Close the app. Go live.</p>
+
+      <form class="hero-form" id="heroForm" onsubmit="submitInline(event)" novalidate>
+        <div class="inline-form">
+          <input type="email" name="email" id="heroEmail" placeholder="you@inbox.com" required autocomplete="email" aria-label="your email" />
+          <button type="submit" id="heroSubmit">Join the list →</button>
+        </div>
+        <p class="form-promise">
+          <span class="free">free during early access.</span>
+          <span class="pdot"></span>
+          <span>one email a month, max.</span>
+          <span class="pdot"></span>
+          <span>unsubscribe anytime.</span>
+        </p>
+      </form>
+    </div>
+
+    <!-- ANIMATED PHONE -->
+    <div class="hero-stage" aria-label="A demo of Saldo categorizing transactions">
+      <div class="ambient-glow" aria-hidden="true"></div>
+
+      <div class="scene-caption" aria-hidden="true">
+        <span class="cap c-1">drop a statement.</span>
+        <span class="cap c-2">reading...</span>
+        <span class="cap c-3">that's it.</span>
+        <span class="cap c-4">look once a month.</span>
+      </div>
+
+      <div class="pdf-doc" aria-hidden="true">
+        <div class="pdf-tag">STATEMENT.PDF</div>
+        <div class="pdf-lines">
+          <div class="pdf-row"><span class="pl-date">04/12</span><span class="pl-mer">Cafe Mogador</span><span class="pl-amt">$42.00</span></div>
+          <div class="pdf-row"><span class="pl-date">04/13</span><span class="pl-mer">MTA</span><span class="pl-amt">$33.00</span></div>
+          <div class="pdf-row"><span class="pl-date">04/14</span><span class="pl-mer">Whole Foods</span><span class="pl-amt">$87.40</span></div>
+          <div class="pdf-row"><span class="pl-date">04/15</span><span class="pl-mer">Netflix</span><span class="pl-amt">$19.99</span></div>
+          <div class="pdf-row"><span class="pl-date">04/16</span><span class="pl-mer">Trader Joe's</span><span class="pl-amt">$54.20</span></div>
+          <div class="pdf-row"><span class="pl-date">04/17</span><span class="pl-mer">Lyft</span><span class="pl-amt">$18.65</span></div>
+          <div class="pdf-row"><span class="pl-date">04/18</span><span class="pl-mer">Rent</span><span class="pl-amt">$1420.00</span></div>
+        </div>
+      </div>
+
+      <div class="particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="float-card float-1" aria-hidden="true">
+        <div class="fc-ttl">Statement</div>
+        <div class="fc-big lime">142 sorted ✓</div>
+      </div>
+      <div class="float-card float-2" aria-hidden="true">
+        <div class="fc-ttl">Top category</div>
+        <div class="fc-big">Dining $486</div>
+      </div>
+
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="scr-top">
+            <div>
+              <div class="hi">good morning,</div>
+              <div class="nm">maya</div>
+            </div>
+            <div class="ai-orb"></div>
+          </div>
+
+          <div class="empty-state">
+            <div class="es-icon">＋</div>
+            <div class="es-msg">drop your statement to begin</div>
+          </div>
+
+          <div class="final-dash">
+            <div class="fd-bal">
+              <div class="fd-lbl">SPENT THIS MONTH</div>
+              <div class="fd-amt mono">$1,840</div>
+              <div class="fd-delta">across 142 transactions</div>
+            </div>
+            <div class="fd-chips">
+              <div class="fd-chip"><div class="t">Categories</div><div class="v lime">9</div></div>
+              <div class="fd-chip"><div class="t">Dining</div><div class="v">$486</div></div>
+            </div>
+            <div class="fd-spark">
+              <div class="fd-spark-head"><span>spending trend</span><span class="lime">30d</span></div>
+              <svg viewBox="0 0 240 60" width="100%" height="40" fill="none" preserveAspectRatio="none">
+                <path class="fd-spark-path" d="M0 44 C 30 40, 45 26, 70 30 S 110 18, 135 24 S 180 8, 205 14 S 230 6, 240 8"
+                      stroke="#C8FF00" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M0 44 C 30 40, 45 26, 70 30 S 110 18, 135 24 S 180 8, 205 14 S 230 6, 240 8 L240 60 L0 60 Z"
+                      fill="url(#sgrad2)" opacity="0.18"/>
+                <defs><linearGradient id="sgrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FF00"/><stop offset="1" stop-color="transparent"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div class="fd-ai">
+              <div class="fd-ai-ic">✦</div>
+              <div class="fd-ai-msg"><b>Saldo noticed.</b> Dining is up <b class="lime">30%</b> vs last month.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MANIFESTO / RITUAL -->
+<section class="manifesto" id="manifesto">
+  <div class="wrap manifesto-grid">
+    <div class="manifesto-text">
+      <span class="eyebrow">The whole thesis</span>
+      <h2>We replaced the surveillance with a <span class="lime">deep breath</span>.</h2>
+      <p class="big">Every other money app assumes you want a live mirror of your spending. <b>Half of millennials and Gen Z shield their eyes from their bank balance because looking induces anxiety.</b> Saldo is built for that half — and for the half who just don't want a startup logging into their bank.</p>
+      <p class="big">Drop one statement. Get one picture. Take one breath. Come back next month.</p>
+      <div class="manifesto-stats">
+        <div class="mstat"><div class="n mono">4 min</div><div class="l">the whole ritual</div></div>
+        <div class="mstat"><div class="n mono">1×</div><div class="l">per month</div></div>
+        <div class="mstat"><div class="n mono">0</div><div class="l">push notifications</div></div>
+      </div>
+    </div>
+    <div class="manifesto-img">
+      <img src="Product/02_lifestyle_ritual.jpeg" alt="The Saldo ritual — matcha, candle, statement">
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-sec" id="how">
+  <div class="wrap">
+    <div class="how-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps. Four minutes. Once a month.</h2>
+      <p>Saldo never logs into your bank, never stores your credentials, and never pings you. You're in charge of when you look.</p>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-num">01 / DROP</div>
+        <h3>Export your statement</h3>
+        <p>Every bank lets you download a PDF — usually a button labeled "Export" or "Statement." Drop it into Saldo.</p>
+        <div class="step-img"><img src="Product/25_phone_upload_screen.jpeg" alt="Saldo upload screen" loading="lazy"></div>
+      </div>
+      <div class="how-step">
+        <div class="step-num">02 / SORT</div>
+        <h3>AI reads every line</h3>
+        <p>142 transactions in 30 seconds. Sorted into clean categories. Learns how you label things so next month is even faster.</p>
+        <div class="step-img"><img src="Product/01_hero_phone_pdf.jpeg" alt="Saldo categorizing transactions" loading="lazy"></div>
+      </div>
+      <div class="how-step">
+        <div class="step-num">03 / READ</div>
+        <h3>One picture, plain words</h3>
+        <p>"You spent $486 on dining. Up 30%." That's the whole thing. Ask follow-ups in plain English if you want.</p>
+        <div class="step-img"><img src="Product/08_phone_chat_ui.jpeg" alt="Saldo chat with your money" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRY IT YOURSELF -->
+<section class="demo-sec" id="try">
+  <div class="wrap">
+    <div class="demo-head">
+      <span class="eyebrow">Try it yourself</span>
+      <h2>Run Saldo on a sample statement. No signup.</h2>
+      <p>Click the button. We'll process a realistic bank statement and show you exactly what you'd see in the app — same UI, same plain words, same calm.</p>
+    </div>
+
+    <div class="demo-card">
+      <!-- STATE 1 — preview & prompt -->
+      <div class="demo-state active" id="demoS1">
+        <div class="demo-preview">
+          <div class="demo-pdf" aria-hidden="true">
+            <div class="dp-tag">STATEMENT · APR 2026</div>
+            <div class="dp-row"><span class="dp-d">04/02</span><span class="dp-m">Cafe Mogador</span><span class="dp-a">$42.00</span></div>
+            <div class="dp-row"><span class="dp-d">04/04</span><span class="dp-m">MTA</span><span class="dp-a">$33.00</span></div>
+            <div class="dp-row"><span class="dp-d">04/05</span><span class="dp-m">Whole Foods</span><span class="dp-a">$87.40</span></div>
+            <div class="dp-row"><span class="dp-d">04/06</span><span class="dp-m">Netflix</span><span class="dp-a">$19.99</span></div>
+            <div class="dp-row"><span class="dp-d">04/08</span><span class="dp-m">Trader Joe's</span><span class="dp-a">$54.20</span></div>
+            <div class="dp-row"><span class="dp-d">04/10</span><span class="dp-m">Lyft</span><span class="dp-a">$18.65</span></div>
+            <div class="dp-row"><span class="dp-d">04/12</span><span class="dp-m">Rent</span><span class="dp-a">$1420</span></div>
+            <div class="dp-more">+ 135 more transactions</div>
+          </div>
+          <div class="demo-prompt-text">
+            <h3>A messy real-world statement.</h3>
+            <p>142 transactions across the month — cafes, rideshare, that subscription you forgot about. Click below and watch Saldo make sense of all of it in about 2 seconds.</p>
+            <button class="demo-run" onclick="runSaldoDemo()" id="demoRunBtn">Run Saldo on this →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE 2 — processing -->
+      <div class="demo-state" id="demoS2">
+        <div class="demo-processing">
+          <div class="demo-orb"></div>
+          <div class="demo-status" id="demoStatus">reading statement...</div>
+          <div class="demo-progress"><div class="demo-progress-bar" id="demoProgressBar"></div></div>
+        </div>
+      </div>
+
+      <!-- STATE 3 — results -->
+      <div class="demo-state" id="demoS3">
+        <div class="demo-results">
+          <div class="demo-summary">
+            <div class="dl">SPENT IN APRIL</div>
+            <div class="dn mono">$1,840</div>
+            <div class="dsub">across 142 transactions · 9 categories</div>
+            <div class="ddiv"></div>
+            <div class="stat-row"><span class="sl">Dining</span><span class="sv">$486 <span style="color:var(--lime);font-size:11px">↑30%</span></span></div>
+            <div class="stat-row"><span class="sl">Groceries</span><span class="sv">$312</span></div>
+            <div class="stat-row"><span class="sl">Transport</span><span class="sv">$148</span></div>
+            <div class="stat-row"><span class="sl">Subscriptions</span><span class="sv">$71 / mo</span></div>
+            <div class="stat-row"><span class="sl">Rent</span><span class="sv">$1,420</span></div>
+            <div class="ddiv"></div>
+            <div class="stat-row"><span class="sl">Found in forgotten subs</span><span class="sv lime">$408 / yr</span></div>
+          </div>
+          <div class="demo-tx-list">
+            <div class="demo-tx" style="animation-delay:0s"><span class="demo-tx-em">🍽️</span><span class="demo-tx-m">Cafe Mogador</span><span class="demo-tx-a">$42</span><span class="demo-tx-c">Dining</span></div>
+            <div class="demo-tx" style="animation-delay:.08s"><span class="demo-tx-em">🚇</span><span class="demo-tx-m">MTA</span><span class="demo-tx-a">$33</span><span class="demo-tx-c">Transport</span></div>
+            <div class="demo-tx" style="animation-delay:.16s"><span class="demo-tx-em">🛒</span><span class="demo-tx-m">Whole Foods</span><span class="demo-tx-a">$87</span><span class="demo-tx-c">Groceries</span></div>
+            <div class="demo-tx" style="animation-delay:.24s"><span class="demo-tx-em">📺</span><span class="demo-tx-m">Netflix</span><span class="demo-tx-a">$20</span><span class="demo-tx-c">Subs</span></div>
+            <div class="demo-tx" style="animation-delay:.32s"><span class="demo-tx-em">🛒</span><span class="demo-tx-m">Trader Joe's</span><span class="demo-tx-a">$54</span><span class="demo-tx-c">Groceries</span></div>
+            <div class="demo-tx" style="animation-delay:.40s"><span class="demo-tx-em">🚖</span><span class="demo-tx-m">Lyft</span><span class="demo-tx-a">$19</span><span class="demo-tx-c">Transport</span></div>
+            <div class="demo-tx" style="animation-delay:.48s"><span class="demo-tx-em">🏠</span><span class="demo-tx-m">Rent</span><span class="demo-tx-a">$1,420</span><span class="demo-tx-c">Housing</span></div>
+            <div class="demo-insight" style="animation-delay:.6s;animation:txReveal .5s var(--ease-out) .6s forwards;opacity:0;transform:translateX(-8px)">
+              <div class="di-ic">✦</div>
+              <div class="di-msg"><b>Saldo noticed.</b> Dining is up <b class="lime">30%</b> vs March. Also: a <b class="lime">$34/mo</b> subscription with no activity in 90 days — that's $408/yr you can probably cancel.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-followup">
+          <div class="duf-msg">Now do the same with your statement.</div>
+          <form class="duf-form" onsubmit="submitInline(event)" novalidate>
+            <div class="inline-form">
+              <input type="email" name="email" placeholder="you@inbox.com" required autocomplete="email" aria-label="your email" />
+              <button type="submit">Join the list →</button>
+            </div>
+          </form>
+          <button class="demo-reset" onclick="resetDemo()" type="button">↻ run the demo again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NO BANK LOGIN (objection handler) -->
+<section class="objection" id="why">
+  <div class="wrap">
+    <div class="obj-grid">
+      <div class="obj-text">
+        <span class="eyebrow">The wedge</span>
+        <h2>Why we'll never ask for your bank login.</h2>
+        <p>Mint, Monarch, Copilot, Rocket Money — every other budgeting app needs your bank credentials. Plaid sits in the middle, mimicking your bank's interface to grab them.</p>
+        <p>That model has a $58M class-action settlement in its rearview. It also has a real cost: half the people who want a budgeting tool aren't going to hand a startup the keys to their money. We built around the actual problem instead.</p>
+        <blockquote class="quoted">
+          "Plaid mimics your bank's interface — same colors, same logo, same fields. But you're not on your bank's website. You're inside Plaid's system."
+          <cite>— BudgetVault, on the Plaid lawsuit</cite>
+        </blockquote>
+      </div>
+      <div class="obj-img">
+        <img src="Product/03_privacy_diagram.jpeg" alt="Saldo data flow — PDF, on-device, categorized">
+      </div>
+    </div>
+    <div class="obj-pillars">
+      <div class="obj-pillar">
+        <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg></div>
+        <h4>Bring your own data</h4>
+        <p>You export the PDF. We never see your bank.</p>
+      </div>
+      <div class="obj-pillar">
+        <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h4>Can't move money</h4>
+        <p>No payment rails. Saldo physically cannot send a cent.</p>
+      </div>
+      <div class="obj-pillar">
+        <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3l8 4v5c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V7z" stroke-linejoin="round"/></svg></div>
+        <h4>Never sold. Ever.</h4>
+        <p>We make money from subscriptions, not your data. No ads. No partners.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL PAIN, IN THE WILD -->
+<section class="pain-sec">
+  <div class="wrap">
+    <div class="pain-head">
+      <span class="eyebrow">Real pain, in the wild</span>
+      <h2>Why Saldo exists, in the words of the people we built it for.</h2>
+      <p>From the Reddit threads, X posts, and DM screenshots we read while figuring out what people actually need from a budgeting app in 2026.</p>
+    </div>
+    <div class="pain-list">
+
+      <div class="pain-row">
+        <div class="pain-q">
+          <p>"i haven't checked my balance in six weeks. i know roughly what i'll find. i can't make myself look."</p>
+          <cite>r/povertyfinance — paraphrased</cite>
+        </div>
+        <div class="pain-a">
+          <div class="label">SALDO →</div>
+          <p>You don't have to live inside your bank app. <b>Drop one PDF when you're ready</b>. Get the picture. We never ping you to come back.</p>
+        </div>
+      </div>
+
+      <div class="pain-row">
+        <div class="pain-q">
+          <p>"every budgeting app assumes i have executive function and a 'system.' i don't. i need ONE ritual a month, not a daily check-in."</p>
+          <cite>r/ADHD — paraphrased</cite>
+        </div>
+        <div class="pain-a">
+          <div class="label">SALDO →</div>
+          <p>Saldo is built around <b>one ritual a month</b>. No streaks. No daily logging. No "you broke your chain." Drop the PDF, read the summary, close the app.</p>
+        </div>
+      </div>
+
+      <div class="pain-row">
+        <div class="pain-q">
+          <p>"mint is dead and credit karma is just credit card ads now. why does the budgeting app i need not exist."</p>
+          <cite>community thread, post-Mint shutdown</cite>
+        </div>
+        <div class="pain-a">
+          <div class="label">SALDO →</div>
+          <p>The Mint you missed, without the upsells. <b>Plain-word summaries</b>, gentle category suggestions, no credit-card pushes. We don't sell ads — that's not the business.</p>
+        </div>
+      </div>
+
+      <div class="pain-row">
+        <div class="pain-q">
+          <p>"the only thing scarier than my bank app is the budgeting app that wants to log into my bank app."</p>
+          <cite>X / Twitter — paraphrased</cite>
+        </div>
+        <div class="pain-a">
+          <div class="label">SALDO →</div>
+          <p>No Plaid. No bank login. <b>You bring the statement, we read it</b>. Your credentials stay where they belong.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-sec" id="faq">
+  <div class="wrap">
+    <div class="faq-head">
+      <span class="eyebrow">Honest answers</span>
+      <h2>The questions we get the most.</h2>
+    </div>
+    <div class="faq">
+      <details class="faq-item" open>
+        <summary>How much will Saldo cost?</summary>
+        <div class="a"><b>Free during early access.</b> When we launch publicly, likely a single transparent monthly fee (we're thinking $4–6/mo) with a usable free tier. Everyone on the waitlist gets a full year free when we launch.</div>
+      </details>
+      <details class="faq-item">
+        <summary>How does it work without a bank login?</summary>
+        <div class="a">Every bank lets you export a transaction PDF — usually a button in your account settings called "Export" or "Statement." You download the PDF, drop it into Saldo, and our AI reads it in around 30 seconds. We never log into anything.</div>
+      </details>
+      <details class="faq-item">
+        <summary>What if my statement is in another language?</summary>
+        <div class="a">Works. Saldo's AI handles statements in English, Spanish, Portuguese, French, German, Italian, Russian, and more. If your bank prints a PDF, we can read it.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Is this financial advice?</summary>
+        <div class="a">No. Saldo is informational — we show you what's in your statement in plain words. We don't tell you what to do. We're not a CFP, broker, or bank. For actual financial advice, talk to a licensed advisor.</div>
+      </details>
+      <details class="faq-item">
+        <summary>How is my data protected?</summary>
+        <div class="a">Your statement is encrypted on your device and locked behind Face ID. Saldo has no payment rails — it physically cannot move money. We never sell or share your data, and we don't run ads.</div>
+      </details>
+      <details class="faq-item">
+        <summary>When can I actually use it?</summary>
+        <div class="a">We're rolling people off the waitlist in waves through summer 2026. Sign up and you'll get the install link the week your wave opens.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta-final-sec" id="get">
+  <div class="wrap">
+    <div class="cta-final">
+      <h2>Look once. <span class="lime">That's enough.</span></h2>
+      <p>Join <strong id="ctaCount">12,034</strong> people getting clear on their spending without handing over a bank login.</p>
+      <form id="ctaForm" onsubmit="submitInline(event)" novalidate>
+        <div class="inline-form">
+          <input type="email" name="email" id="ctaEmail" placeholder="you@inbox.com" required autocomplete="email" aria-label="your email" />
+          <button type="submit">Join the list →</button>
+        </div>
+        <p class="form-promise">
+          <span class="free">free during early access.</span>
+          <span class="pdot"></span>
+          <span>one email a month, max.</span>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 32 32" fill="none" aria-label="Saldo logo">
+            <rect x="2" y="2" width="28" height="28" rx="9" stroke="#C8FF00" stroke-width="2"/>
+            <path d="M9 17.5 L14 22.5 L23 10.5" stroke="#C8FF00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Saldo
+        </a>
+        <p>The calm money app. Look once a month. That's enough.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col"><h4>Product</h4><a href="#how">How it works</a><a href="#why">Privacy</a><a href="#faq">FAQ</a></div>
+        <div class="foot-col"><h4>Company</h4><a href="#">About</a><a href="#">Manifesto</a><a href="#">Press</a></div>
+        <div class="foot-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a></div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Saldo, Inc.</span>
+      <span>Saldo is an informational budgeting tool, not a bank or financial advisor.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- STICKY MOBILE BAR -->
+<div class="sticky-bar" id="stickyBar">
+  <form class="sb-inner" id="stickyForm" onsubmit="submitInline(event)" novalidate>
+    <input type="email" name="email" id="stickyEmail" placeholder="get early access" required autocomplete="email" aria-label="your email" />
+    <button type="submit">Join →</button>
+  </form>
+</div>
+
+<!-- MODAL (email + name) -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <h3 id="modalTitle">Get early access.</h3>
+    <p class="sub">We'll send you the install link the week your wave opens. One email. No countdowns.</p>
+    <form id="earlyForm" onsubmit="submitForm(event)" novalidate>
+      <div class="field">
+        <label for="name">your first name</label>
+        <input id="name" name="name" type="text" placeholder="Maya" required autocomplete="given-name" />
+      </div>
+      <div class="field">
+        <label for="email">your email</label>
+        <input id="email" name="email" type="email" placeholder="you@inbox.com" required autocomplete="email" />
+      </div>
+      <button class="modal-btn" type="submit" id="submitBtn">
+        <span id="submitText">Join the list →</span>
+      </button>
+      <p class="promise">we email <span>less than once a month</span>. unsubscribe in one click.</p>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="dot"></span>
+  <span id="toastText">check your inbox — we've sent you a note.</span>
+</div>
+
+<script>
+// nav scroll state + sticky mobile bar show after hero
+const nav=document.getElementById('nav');
+const sticky=document.getElementById('stickyBar');
+addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',scrollY>20);
+  sticky.classList.toggle('show',scrollY>720);
+});
+
+// modal
+const modal=document.getElementById('modal');
+function openModal(){modal.classList.add('open');setTimeout(()=>document.getElementById('name').focus(),100);document.body.style.overflow='hidden'}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow=''}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// toast
+const toast=document.getElementById('toast');
+function showToast(msg){document.getElementById('toastText').textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),4500)}
+
+// shared POST helper
+async function postEarly(payload){
+  const r=await fetch('/api/early-access',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  });
+  if(!r.ok)throw new Error('failed');
+  return r.json();
+}
+
+// inline form (hero / final / sticky) — email only, no name
+async function submitInline(e){
+  e.preventDefault();
+  const form=e.target;
+  const input=form.querySelector('input[type="email"]');
+  const btn=form.querySelector('button[type="submit"]');
+  const email=input.value.trim();
+  if(!email)return;
+  const original=btn.textContent;
+  btn.disabled=true;btn.textContent='sending...';
+  try{
+    await postEarly({name:'',email});
+    btn.textContent="you're in ✓";
+    showToast("check your inbox — we've sent you a note.");
+    bumpCounters(1);
+    setTimeout(()=>{btn.disabled=false;btn.textContent=original;form.reset()},2500);
+  }catch(err){
+    btn.disabled=false;btn.textContent='try again →';
+    showToast('something went wrong. mind trying again?');
+  }
+}
+
+// modal form — email + name, personalized welcome
+async function submitForm(e){
+  e.preventDefault();
+  const btn=document.getElementById('submitBtn');
+  const txt=document.getElementById('submitText');
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  if(!name||!email)return;
+  btn.disabled=true;txt.textContent='sending...';
+  try{
+    await postEarly({name,email});
+    txt.textContent="you're in ✓";
+    showToast(`check your inbox, ${name.toLowerCase()} — we've sent you a note.`);
+    bumpCounters(1);
+    setTimeout(()=>{closeModal();btn.disabled=false;txt.textContent='Join the list →';e.target.reset()},2000);
+  }catch(err){
+    btn.disabled=false;txt.textContent='try again →';
+    showToast('something went wrong. mind trying again?');
+  }
+}
+
+// ===== Try-it-yourself demo (3-state flow) =====
+function showDemoState(n){
+  document.querySelectorAll('.demo-state').forEach((s,i)=>s.classList.toggle('active',i===n-1));
+}
+async function runSaldoDemo(){
+  const btn=document.getElementById('demoRunBtn');
+  btn.disabled=true;
+  showDemoState(2);
+  const status=document.getElementById('demoStatus');
+  const bar=document.getElementById('demoProgressBar');
+  const steps=[
+    {t:'reading 142 transactions...',p:18},
+    {t:'detecting merchants...',p:42},
+    {t:'sorting into 9 categories...',p:68},
+    {t:'finding recurring charges...',p:88},
+    {t:'done.',p:100}
+  ];
+  for(const s of steps){
+    status.textContent=s.t;
+    bar.style.width=s.p+'%';
+    await new Promise(r=>setTimeout(r,520));
+  }
+  await new Promise(r=>setTimeout(r,250));
+  // re-trigger tx animations by re-mounting cards
+  document.querySelectorAll('#demoS3 .demo-tx').forEach(el=>{
+    el.style.animation='none';void el.offsetWidth;el.style.animation='';
+  });
+  showDemoState(3);
+  btn.disabled=false;
+  // scroll the results into view if user is below the card
+  setTimeout(()=>{
+    const card=document.querySelector('.demo-card');
+    if(card){const r=card.getBoundingClientRect();if(r.top<-100||r.bottom>innerHeight)card.scrollIntoView({behavior:'smooth',block:'center'})}
+  },200);
+}
+function resetDemo(){
+  document.getElementById('demoProgressBar').style.width='0';
+  showDemoState(1);
+}
+
+// Live counter — starts at 12,034, increments occasionally to feel alive
+const baseCount=12034;
+let currentCount=baseCount;
+function fmt(n){return n.toLocaleString()}
+function setCounters(n){
+  document.getElementById('navCount').textContent=fmt(n);
+  document.getElementById('heroCount').textContent=fmt(n);
+  document.getElementById('ctaCount').textContent=fmt(n);
+}
+function bumpCounters(delta){
+  currentCount+=delta;setCounters(currentCount);
+}
+// ambient organic increment so it feels alive
+function ambientBump(){
+  // 60% chance of +1, 30% chance of +2, 10% chance of +0 — feels real
+  const r=Math.random();
+  if(r<0.10){/* skip */}
+  else if(r<0.70)bumpCounters(1);
+  else bumpCounters(2);
+  // schedule the next ambient bump anywhere from 8s to 35s out
+  setTimeout(ambientBump,8000+Math.random()*27000);
+}
+setCounters(currentCount);
+setTimeout(ambientBump,5000);
+</script>
+</body>
+</html>
